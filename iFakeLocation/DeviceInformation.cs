@@ -216,19 +216,19 @@ namespace iFakeLocation {
             try {
                 // Get device handle
                 if (idevice.idevice_new_with_options(out deviceHandle, UDID, (int) (IsNetwork ? iDeviceOptions.LookupNetwork : iDeviceOptions.LookupUsbmux)) != iDeviceError.Success)
-                    throw new Exception("Unable to open device, is it connected?");
+                    throw new Exception("无法打开设备，设备是否已连接？");
 
                 // Get lockdownd handle
                 if (lockdown.lockdownd_client_new_with_handshake(deviceHandle, out lockdownHandle, "iFakeLocation") !=
                     LockdownError.Success) {
-                    throw new Exception("Unable to connect to lockdownd.");
+                    throw new Exception("无法连接到lockdownd。");
                 }
 
                 // Check AMFI DeveloperModeStatus property
                 if (lockdown.lockdownd_get_value(lockdownHandle, "com.apple.security.mac.amfi", "DeveloperModeStatus",
                         out plistHandle) !=
                     LockdownError.Success) {
-                    throw new Exception("Unable to query com.apple.security.mac.amfi service.");
+                    throw new Exception("无法查询com.apple.security.mac.amfi服务。");
                 }
 
                 char status = '\0';
@@ -267,24 +267,24 @@ namespace iFakeLocation {
             try {
                 // Get device handle
                 if (idevice.idevice_new_with_options(out deviceHandle, UDID, (int) (IsNetwork ? iDeviceOptions.LookupNetwork : iDeviceOptions.LookupUsbmux)) != iDeviceError.Success)
-                    throw new Exception("Unable to open device, is it connected?");
+                    throw new Exception("无法打开设备，设备是否已连接？");
 
                 // Get lockdownd handle
                 if (lockdown.lockdownd_client_new_with_handshake(deviceHandle, out lockdownHandle, "iFakeLocation") !=
                     LockdownError.Success) {
-                    throw new Exception("Unable to connect to lockdownd.");
+                    throw new Exception("无法连接到lockdownd。");
                 }
 
                 // Start the com.apple.amfi.lockdown service
                 if (lockdown.lockdownd_start_service(lockdownHandle, "com.apple.amfi.lockdown", out serviceDescriptor) !=
                     LockdownError.Success) {
-                    throw new Exception("Unable to start the com.apple.amfi.lockdown service.");
+                    throw new Exception("无法启动com.apple.amfi.lockdown服务。");
                 }
 
                 // Create property list service client.
                 if (propertyListService.property_list_service_client_new(deviceHandle, serviceDescriptor,
                         out propertyListServiceClientHandle) != PropertyListServiceError.Success) {
-                    throw new Exception("Unable to create property list service client.");
+                    throw new Exception("无法创建属性列表服务客户端。");
                 }
 
                 // Create and send plist to the AMFI lockdown server
@@ -297,7 +297,7 @@ namespace iFakeLocation {
 
                 if (propertyListService.property_list_service_send_xml_plist(propertyListServiceClientHandle,
                         plistHandle) != PropertyListServiceError.Success) {
-                    throw new Exception("Failed to send request to enable developer mode toggle.");
+                    throw new Exception("发送启用开发者模式切换请求失败。");
                 }
                 plistHandle.Close();
                 plistHandle = null;
@@ -305,19 +305,19 @@ namespace iFakeLocation {
                 // Parse the response from the service
                 if (propertyListService.property_list_service_receive_plist(propertyListServiceClientHandle,
                         out plistHandle) != PropertyListServiceError.Success) {
-                    throw new Exception("Failed to retrieve response after attempting to enable developer mode toggle.");
+                    throw new Exception("尝试启用开发者模式切换后获取响应失败。");
                 }
 
                 var dict = PlistHelper.ReadPlistDictFromNode(plistHandle);
                 if (dict.ContainsKey("Error")) {
-                    throw new Exception("Failed to enable the developer mode toggle: " + dict["Error"]);
+                    throw new Exception("启用开发者模式切换失败: " + dict["Error"]);
                 } else if (dict.ContainsKey("success")) {
                     if (!(bool)dict["success"]) {
-                        throw new Exception("Failed to enable the developer mode toggle (unknown error)");
+                        throw new Exception("启用开发者模式切换失败（未知错误）");
                     }
                 }
                 else {
-                    throw new Exception("Failed to enable the developer mode toggle (unexpected response)");
+                    throw new Exception("启用开发者模式切换失败（意外响应）");
                 }
             }
             finally {
@@ -355,7 +355,7 @@ namespace iFakeLocation {
         public void SetLocation(PointLatLng? target) {
             // Use DVT for iOS 17 and above, otherwise use the standard DT service
             if (int.Parse(((string)Properties["ProductVersion"]).Split('.')[0]) >= 17) {
-                throw new NotImplementedException("Setting location is currently not supported for iOS 17 or newer.");
+                throw new NotImplementedException("iOS 17或更新版本暂不支持设置位置。");
             }
             else {
                 new DtSimulateLocation(this).SetLocation(target);

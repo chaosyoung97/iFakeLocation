@@ -61,22 +61,22 @@ namespace iFakeLocation.Services.Mount
             try {
                 // Get device handle
                 if (idevice.idevice_new_with_options(out deviceHandle, _device.UDID, (int) (_device.IsNetwork ? iDeviceOptions.LookupNetwork : iDeviceOptions.LookupUsbmux)) != iDeviceError.Success)
-                    throw new Exception("Unable to open device, is it connected?");
+                    throw new Exception("无法打开设备，设备是否已连接？");
 
                 // Get lockdownd handle
                 if (lockdown.lockdownd_client_new_with_handshake(deviceHandle, out lockdownHandle, "iFakeLocation") !=
                     LockdownError.Success)
-                    throw new Exception("Unable to connect to lockdownd.");
+                    throw new Exception("无法连接到lockdownd。");
 
                 // Start image mounter service
                 if (lockdown.lockdownd_start_service(lockdownHandle, "com.apple.mobile.mobile_image_mounter",
                         out serviceDescriptor) != LockdownError.Success)
-                    throw new Exception("Unable to start the mobile image mounter service.");
+                    throw new Exception("无法启动移动镜像挂载服务。");
 
                 // Create mounter instance
                 if (mounter.mobile_image_mounter_new(deviceHandle, serviceDescriptor, out mounterHandle) !=
                     MobileImageMounterError.Success)
-                    throw new Exception("Unable to create mobile image mounter instance.");
+                    throw new Exception("无法创建移动镜像挂载实例。");
 
                 // Close service descriptor
                 serviceDescriptor.Close();
@@ -86,10 +86,10 @@ namespace iFakeLocation.Services.Mount
                 if (mode == DiskImageUploadMode.AFC) {
                     if (lockdown.lockdownd_start_service(lockdownHandle, "com.apple.afc", out serviceDescriptor) !=
                         LockdownError.Success)
-                        throw new Exception("Unable to start AFC service.");
+                        throw new Exception("无法启动AFC服务。");
 
                     if (afc.afc_client_new(deviceHandle, serviceDescriptor, out afcHandle) != AfcError.Success)
-                        throw new Exception("Unable to connect to AFC service.");
+                        throw new Exception("无法连接到AFC服务。");
 
                     serviceDescriptor.Close();
                     serviceDescriptor = null;
@@ -145,13 +145,13 @@ namespace iFakeLocation.Services.Mount
                         ReadOnlyCollection<string> strs;
                         if (afc.afc_get_file_info(afcHandle, PkgPath, out strs) != AfcError.Success ||
                             afc.afc_make_directory(afcHandle, PkgPath) != AfcError.Success)
-                            throw new Exception("Unable to create directory '" + PkgPath + "' on the device.");
+                            throw new Exception("无法在设备上创建目录 '" + PkgPath + "'。");
 
                         // Create the target file
                         ulong af = 0;
                         if (afc.afc_file_open(afcHandle, targetName, AfcFileMode.FopenWronly, ref af) !=
                             AfcError.Success)
-                            throw new Exception("Unable to create file '" + targetName + "'.");
+                            throw new Exception("无法创建文件 '" + targetName + "'。");
 
                         // Read the file in chunks and write via AFC
                         uint amount = 0;
@@ -165,7 +165,7 @@ namespace iFakeLocation.Services.Mount
                                     if (afc.afc_file_write(afcHandle, af, buf, amount, ref written) !=
                                         AfcError.Success) {
                                         afc.afc_file_close(afcHandle, af);
-                                        throw new Exception("An AFC write error occurred.");
+                                        throw new Exception("发生AFC写入错误。");
                                     }
 
                                     total += written;
@@ -173,7 +173,7 @@ namespace iFakeLocation.Services.Mount
 
                                 if (total != amount) {
                                     afc.afc_file_close(afcHandle, af);
-                                    throw new Exception("The developer image was not written completely.");
+                                    throw new Exception("开发者镜像未完全写入。");
                                 }
                             }
                         } while (amount > 0);
@@ -185,14 +185,14 @@ namespace iFakeLocation.Services.Mount
                 // Mount the image
                 if (mounter.mobile_image_mounter_mount_image(mounterHandle, mountName, sig, (ushort) sig.Length,
                         imageType, out plistHandle) != MobileImageMounterError.Success)
-                    throw new Exception("Unable to mount developer image.");
+                    throw new Exception("无法挂载开发者镜像。");
 
                 // Parse the plist result
                 var result = PlistHelper.ReadPlistDictFromNode(plistHandle);
                 if (!result.ContainsKey("Status") ||
                     result["Status"] as string != "Complete")
-                    throw new Exception("Mount failed with status: " +
-                                        (result.ContainsKey("Status") ? result["Status"] : "N/A") + " and error: " +
+                    throw new Exception("挂载失败，状态: " +
+                                        (result.ContainsKey("Status") ? result["Status"] : "N/A") + "，错误: " +
                                         (result.ContainsKey("Error") ? result["Error"] : "N/A"));
             }
             finally {

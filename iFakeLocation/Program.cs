@@ -440,7 +440,7 @@ namespace iFakeLocation
                 NativeLibraries.Load();
             }
             catch {
-                Console.WriteLine("Failed to load necessary files to run iFakeLocation.");
+                Console.WriteLine("加载运行iFakeLocation所需文件失败。");
                 return;
             }
 
@@ -454,18 +454,18 @@ namespace iFakeLocation
 
             // Find a free port to run our local server on
             if (!TryBindListenerOnFreePort(out var listener, out var port)) {
-                Console.WriteLine("Failed to initialise iFakeLocation (no free ports on local system).");
+                Console.WriteLine("初始化iFakeLocation失败（本地系统无可用端口）。");
                 return;
             }
 
             // Start window
             try {
                 OpenBrowser($"http://localhost:{port}/");
-                Console.WriteLine("iFakeLocation is now running at: " + $"http://localhost:{port}/");
-                Console.WriteLine("\nPress Ctrl-C to quit (or click the close button).");
+                Console.WriteLine("iFakeLocation现在运行在: " + $"http://localhost:{port}/");
+                Console.WriteLine("\n按Ctrl-C退出（或点击关闭按钮）。");
             }
             catch {
-                Console.WriteLine("Unable to start iFakeLocation using default web browser.");
+                Console.WriteLine("无法使用默认浏览器启动iFakeLocation。");
                 return;
             }
 

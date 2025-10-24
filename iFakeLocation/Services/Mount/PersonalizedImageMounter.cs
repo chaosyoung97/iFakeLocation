@@ -35,11 +35,11 @@ namespace iFakeLocation.Services.Mount
                 if ((isXml ? propListService.property_list_service_send_xml_plist(propListServiceHandle, plist) : 
                         propListService.property_list_service_send_binary_plist(propListServiceHandle, plist)) !=
                     PropertyListServiceError.Success) 
-                    throw new Exception("Failed to send the plist to the specified service.");
+                    throw new Exception("向指定服务发送plist失败。");
 
                 if (propListService.property_list_service_receive_plist(propListServiceHandle,
                         out plistOutHandle) != PropertyListServiceError.Success)
-                    throw new Exception("Failed to receive the plist from the specified service.");
+                    throw new Exception("从指定服务接收plist失败。");
 
                 return PlistHelper.ReadPlistDictFromNode(plistOutHandle);
             }
@@ -67,12 +67,12 @@ namespace iFakeLocation.Services.Mount
                 if (service.service_send(serviceClientHandle, data, (uint)data.Length, ref sent) !=
                     ServiceError.Success ||
                     sent != data.Length) {
-                    throw new Exception("Failed to send the data to the specified service.");
+                    throw new Exception("向指定服务发送数据失败。");
                 }
 
                 if (propListService.property_list_service_receive_plist(propListServiceHandle,
                         out plistOutHandle) != PropertyListServiceError.Success)
-                    throw new Exception("Failed to receive the plist from the specified service.");
+                    throw new Exception("从指定服务接收plist失败。");
 
                 return PlistHelper.ReadPlistDictFromNode(plistOutHandle);
             }
@@ -120,7 +120,7 @@ namespace iFakeLocation.Services.Mount
 
                 var result = SendRecvPlist(propListServiceHandle, plistHandle);
                 if (!result.ContainsKey("PersonalizationNonce"))
-                    throw new Exception("Unable to locate personalization nonce in response.");
+                    throw new Exception("无法在响应中定位个性化nonce。");
 
                 return (byte[])result["PersonalizationNonce"];
             }
@@ -134,7 +134,7 @@ namespace iFakeLocation.Services.Mount
             // Obtain the personalization identifiers from the device
             var identifiers = QueryPersonalizationIdentifiers(propListServiceHandle);
             if (identifiers == null || !identifiers.ContainsKey("PersonalizationIdentifiers"))
-                throw new Exception("Failed to extract personalization identifiers from the plist response.");
+                throw new Exception("从plist响应中提取个性化标识符失败。");
             var personalizationIdentifiers = (Dictionary<string, object>)identifiers["PersonalizationIdentifiers"];
 
             var request = new TSSRequest();
@@ -160,7 +160,7 @@ namespace iFakeLocation.Services.Mount
 
             if (buildIdentity == null)
                 throw new Exception(
-                    "Unable to find a build identity matching the current device in the build manifest.");
+                    "无法在构建清单中找到与当前设备匹配的构建身份。");
 
             request.Update(new Dictionary<string, object> {
                 {"@ApImg4Ticket", true},
@@ -218,7 +218,7 @@ namespace iFakeLocation.Services.Mount
 
             var tssResponse = request.SendAndReceive();
             if (!tssResponse.ContainsKey("ApImg4Ticket"))
-                throw new Exception("TSS response did not contain the expected ticket.");
+                throw new Exception("TSS响应不包含预期的票据。");
 
             return (byte[]) tssResponse["ApImg4Ticket"];
         }
@@ -269,12 +269,12 @@ namespace iFakeLocation.Services.Mount
 
                 var result = SendRecvPlist(propListServiceHandle, plistHandle);
                 if (!result.ContainsKey("Status") || (string)result["Status"] != "ReceiveBytesAck")
-                    throw new Exception("Failed to upload the image to the device: " + (result.ContainsKey("Error") ? result["Error"] : "Unknown error"));
+                    throw new Exception("向设备上传镜像失败: " + (result.ContainsKey("Error") ? result["Error"] : "未知错误"));
 
                 // Send the image and then read the plist response
                 result = SendDataRecvPlist(propListServiceHandle, image);
                 if (!result.ContainsKey("Status") || (string)result["Status"] != "Complete")
-                    throw new Exception("Failed to validate that the image upload successfully.");
+                    throw new Exception("验证镜像上传成功失败。");
             }
             finally {
                 if (plistHandle != null)
@@ -306,7 +306,7 @@ namespace iFakeLocation.Services.Mount
                 
                 if (result.ContainsKey("DetailedError") &&
                     ((string)result["DetailedError"]).Contains("Developer mode is not enabled")) {
-                    throw new Exception("Developer mode is not enabled on the device.");
+                    throw new Exception("设备上未启用开发者模式。");
                 }
 
                 if (result.ContainsKey("DetailedError") &&
@@ -314,7 +314,7 @@ namespace iFakeLocation.Services.Mount
                     return;
 
                 if (!result.ContainsKey("Status") || (string)result["Status"] != "Complete")
-                    throw new Exception("Failed to mount the personalized image.");
+                    throw new Exception("挂载个性化镜像失败。");
             }
             finally {
                 if (plistHandle != null)
@@ -380,22 +380,22 @@ namespace iFakeLocation.Services.Mount
             try {
                 // Get device handle
                 if (idevice.idevice_new_with_options(out deviceHandle, _device.UDID, (int) (_device.IsNetwork ? iDeviceOptions.LookupNetwork : iDeviceOptions.LookupUsbmux)) != iDeviceError.Success)
-                    throw new Exception("Unable to open device, is it connected?");
+                    throw new Exception("无法打开设备，设备是否已连接？");
 
                 // Get lockdownd handle
                 if (lockdown.lockdownd_client_new_with_handshake(deviceHandle, out lockdownHandle, "iFakeLocation") !=
                     LockdownError.Success)
-                    throw new Exception("Unable to connect to lockdownd.");
+                    throw new Exception("无法连接到lockdownd。");
 
                 // Start image mounter service
                 if (lockdown.lockdownd_start_service(lockdownHandle, "com.apple.mobile.mobile_image_mounter",
                         out serviceDescriptor) != LockdownError.Success)
-                    throw new Exception("Unable to start the mobile image mounter service.");
+                    throw new Exception("无法启动移动镜像挂载服务。");
 
                 // Create new plist service client
                 if (propListService.property_list_service_client_new(deviceHandle, serviceDescriptor,
                         out propListServiceHandle) != PropertyListServiceError.Success)
-                    throw new Exception("Failed to obtain a property list service handle.");
+                    throw new Exception("获取属性列表服务句柄失败。");
 
                 // Sanity check to skip upload/mount
                 if (IsPersonalizedImageMounted(propListServiceHandle, "Personalized"))

@@ -33,23 +33,23 @@ namespace iFakeLocation.Services.Location
                 // Get device handle
                 var err = idevice.idevice_new_with_options(out deviceHandle, _device.UDID, (int) (_device.IsNetwork ? iDeviceOptions.LookupNetwork : iDeviceOptions.LookupUsbmux));
                 if (err != iDeviceError.Success)
-                    throw new Exception("Unable to connect to the device. Make sure it is connected.");
+                    throw new Exception("无法连接到设备。请确保设备已连接。");
 
                 // Obtain a lockdown client handle
                 if (lockdown.lockdownd_client_new_with_handshake(deviceHandle, out lockdownHandle, "iFakeLocation") !=
                     LockdownError.Success)
-                    throw new Exception("Unable to connect to lockdownd.");
+                    throw new Exception("无法连接到lockdownd。");
 
                 // Start the simulatelocation service
                 if (lockdown.lockdownd_start_service(lockdownHandle, "com.apple.dt.simulatelocation",
                         out simulateDescriptor) != LockdownError.Success ||
                     simulateDescriptor.IsInvalid)
-                    throw new Exception("Unable to start simulatelocation service.");
+                    throw new Exception("无法启动simulatelocation服务。");
 
                 // Create new service client
                 if (service.service_client_new(deviceHandle, simulateDescriptor, out serviceClientHandle) !=
                     ServiceError.Success)
-                    throw new Exception("Unable to create simulatelocation service client.");
+                    throw new Exception("无法创建simulatelocation服务客户端。");
 
                 if (!target.HasValue) {
                     // Send stop
@@ -57,7 +57,7 @@ namespace iFakeLocation.Services.Location
                     uint sent = 0;
                     if (service.service_send(serviceClientHandle, stopMessage, (uint) stopMessage.Length, ref sent) !=
                         ServiceError.Success)
-                        throw new Exception("Unable to send stop message to device.");
+                        throw new Exception("无法向设备发送停止消息。");
                 }
                 else {
                     // Send start
@@ -78,7 +78,7 @@ namespace iFakeLocation.Services.Location
                         ServiceError.Success ||
                         service.service_send(serviceClientHandle, lng, (uint) lng.Length, ref sent) !=
                         ServiceError.Success) {
-                        throw new Exception("Unable to send co-ordinates to device.");
+                        throw new Exception("无法向设备发送坐标。");
                     }
                 }
             }
